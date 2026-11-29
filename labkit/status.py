@@ -24,9 +24,10 @@ def all_model_text(events) -> str:
 
 
 def parse_status(text: str, allowed: tuple[str, ...], word: str = "status") -> str:
-    """The last line of the form '<word>: X' with X in allowed (case-insensitive, markdown tolerated)."""
+    """The last '<word>: X' with X in allowed (case-insensitive, markdown tolerated), at the start of a line or
+    right after the end of a sentence (small models glue it to their last sentence: '... monitoring. STATUS: X.')."""
     alts = "|".join(re.escape(a.lower()) for a in allowed) if allowed else r"[a-z_]+"
-    rx = re.compile(rf"(?im)^[\W_]*{word}[\W_]*({alts})\b")
+    rx = re.compile(rf"(?im)(?:^|(?<=[.!?])[ \t]+)[\W_]*{word}[\W_]*({alts})\b")
     found = rx.findall(text or "")
     return found[-1].upper() if found else ""
 

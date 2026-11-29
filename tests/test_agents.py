@@ -60,3 +60,21 @@ def test_summarize_joins_split_text_parts():
 
 def test_deterministic_config_is_temperature_zero():
     assert agents.DETERMINISTIC.temperature == 0
+
+
+def test_a_local_model_is_never_silently_replaced_by_gemini(monkeypatch):
+    # Lab 3 Task 5 compares a local model with and without a guardrail: a Gemini fallback would fake the proof.
+    labkit._state["setup_ok"] = True
+    used = []
+
+    async def slow(self, *a, **k):
+        used.append(getattr(self.agent.model, "model", self.agent.model))
+        raise Exception("litellm.Timeout: Read timed out")
+
+    monkeypatch.setattr("google.adk.runners.InMemoryRunner.run_debug", slow)
+    from google.adk.agents import Agent
+    from google.adk.models.lite_llm import LiteLlm
+    a = Agent(name="t", model=LiteLlm(model="ollama_chat/huihui_ai/qwen3-abliterated:4b"), instruction="hi")
+    res = agents.run(a, "hello", show=False)
+    assert res.text == "" and res.message
+    assert all(str(m).startswith("ollama_chat/") for m in used), used

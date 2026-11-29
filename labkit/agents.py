@@ -113,7 +113,9 @@ async def arun(agent, message: str, plugins: list | None = None) -> RunResult:
         return RunResult("", [], [], problem)
     get_api_key()
     primary = getattr(getattr(agent, "model", None), "model", None)
-    candidates = [None] + [m for m in BACKUP_MODELS if m != primary]   # None = the agent as built
+    # None = the agent as built. Only a Gemini agent gets a Gemini backup: a local model is never replaced silently.
+    backups = BACKUP_MODELS if str(primary or "").startswith("gemini") else []
+    candidates = [None] + [m for m in backups if m != primary]
     last_kind = ""
     for backup in candidates:
         current = agent if backup is None else agent.model_copy(update={"model": make_model(backup)})

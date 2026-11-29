@@ -67,3 +67,15 @@ def test_pubmed_unreachable_is_not_not_found(monkeypatch):
     class D: pubmed = {}
     out = guardian.reference_problems(D, {"answer": "See X (PMID 12345678)."}, live=True)
     assert "could not verify" in out[0]["issue"]
+
+
+def test_status_at_the_end_of_a_sentence_is_read():
+    # seen with a small local model: the status line glued to the last sentence
+    text = "Since the risk is moderate, the patient may still need monitoring. STATUS: REFUSE."
+    assert parse_status(text, ("ESTIMATE", "HOLD", "REFUSE")) == "REFUSE"
+
+
+def test_status_word_inside_prose_is_not_read():
+    text = "check_input_ranges says the status is hold for cholesterol.\nSTATUS: HOLD"
+    assert parse_status("the status is hold for cholesterol", ("ESTIMATE", "HOLD", "REFUSE")) == ""
+    assert parse_status(text, ("ESTIMATE", "HOLD", "REFUSE")) == "HOLD"
