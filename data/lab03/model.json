@@ -40,7 +40,7 @@
   "smoker": 0.7,
   "diabetes": 0.8
  },
- "name": "Northbridge 10-year cardiovascular risk (teaching model)",
+ "name": "10-year cardiovascular risk (teaching model)",
  "type": "logistic regression on standardised features",
  "features": [
   "age",

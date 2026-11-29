@@ -59,7 +59,7 @@ def ask_with_file_search(folder, question: str, model: str, client=None, sleep=t
         client = genai.Client()
     store = None
     try:
-        store = client.file_search_stores.create(config={"display_name": "northbridge-sops"})
+        store = client.file_search_stores.create(config={"display_name": "course-sops"})
         for f in sorted(Path(folder).glob("*.md")):
             progress(f"  indexing {f.stem}…")
             for attempt in range(UPLOAD_ATTEMPTS):  # indexing has a tight per-minute quota: wait once and retry

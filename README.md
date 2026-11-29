@@ -7,7 +7,7 @@ Everything runs in **Google Colab**, in your browser. Nothing to install.
 **The one idea behind every lab:** AI can be wrong. So the **tools calculate**, the **agent proposes**, and a
 **human decides**.
 
-> All labs take place in the **Northbridge Clinical & Research Laboratory**, which is **fictional**. Every dataset is
+> All labs take place in a **fictional** clinical and research laboratory. Every dataset is
 > **synthetic or public**. No real patient data. Training material only, not for clinical use.
 
 ## What you need
@@ -28,18 +28,19 @@ For every next lab: open it from the table, save a copy, and switch **Notebook a
 ## Labs
 | Lab | What you build | Time | Open |
 |---|---|---|---|
-| 0 | Get ready: your key, your first agent, the Gemini tools | 15 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab00_Setup_Check.ipynb) |
-| 1 | An assistant for lab procedures (SOPs), and why it must use the documents | 55 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab01_SOP_Assistant.ipynb) |
-| 2 | A quality-control agent for LC-MS/MS batches | 50 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab02_QC_Agent.ipynb) |
-| 3 | A risk agent with a safety rule written in code | 35 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab03_Risk_Agent.ipynb) |
-| 4 | Image triage: unsure cases go to a human | 60 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab04_Image_Triage.ipynb) |
-| 5 | Reading hospital results (HL7, FHIR): critical values go to a human | 1 h 30 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab05_FHIR_Agent.ipynb) |
-| 6 | Find the AI's mistakes, then build a guardian agent that checks answers | 1 h 50 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab06_Guardian_Agent.ipynb) |
-| 7 | A research agent: every claim cites a real PubMed article | 1 h 15 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab07_Research_Agent.ipynb) |
-| 8 | Capstone: design, build and pitch your own lab agent, in a team | 2 h 15 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab08_Capstone.ipynb) |
+| 0 | Get ready: your key, your first agent, the Gemini tools | 25 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab00_Setup_Check.ipynb) |
+| 1 | An assistant for lab procedures (SOPs), and why it must use the documents | 1 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab01_SOP_Assistant.ipynb) |
+| 2 | A quality-control agent for LC-MS/MS batches | 1 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab02_QC_Agent.ipynb) |
+| 3 | A risk agent with a safety rule written in code | 40 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab03_Risk_Agent.ipynb) |
+| 4 | Image triage: unsure cases go to a human | 1 h 05 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab04_Image_Triage.ipynb) |
+| 5 | Reading hospital results (HL7, FHIR): critical values go to a human | 1 h 35 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab05_FHIR_Agent.ipynb) |
+| 6 | Hallucination agent: find the AI's mistakes, then build an agent that checks answers | 1 h 55 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab06_Hallucination_Agent.ipynb) |
+| 7 | A research agent: every claim cites a real PubMed article | 1 h 20 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab07_Research_Agent.ipynb) |
+| 8 | Capstone: design, build and pitch your own lab agent, in a team | 2 h 20 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zakariae-lazraq/ai-agents-healthcare-labs/blob/main/notebooks/Lab08_Capstone.ipynb) |
 
 ## How every lab works
-Each task has the same five parts:
+Each lab opens with **Before you start**: how the notebook works and what the data are. Then each task has
+the same five parts:
 1. **Your task:** what to do and why it matters.
 2. **Steps:** a short guide.
 3. **Your cell:** replace every `___` or fill in the form, then run it.

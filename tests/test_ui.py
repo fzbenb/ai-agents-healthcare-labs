@@ -16,11 +16,11 @@ def test_check_reports_fix():
 
 
 def test_has_blank_detects_placeholder():
-    assert ui.has_blank("Northbridge helper", "___") is not None
+    assert ui.has_blank("Lab helper", "___") is not None
     assert ui.has_blank("Use the tool ___ when asked") is not None
     assert ui.has_blank("   ") is not None
     assert ui.has_blank(...) is not None
-    assert ui.has_blank("Northbridge helper", "Use the tool.") is None
+    assert ui.has_blank("Lab helper", "Use the tool.") is None
 
 
 def test_require_setup_before_and_after():

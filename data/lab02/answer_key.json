@@ -68,7 +68,7 @@
  "B10": {
   "status": "PASS",
   "samples_on_hold": [],
-  "issue": "retention time shift on S04–S06 — invisible to the core tools (challenge: HOLD 3 with a retention-time check)",
+  "issue": "retention time shift on S04–S06, invisible to the core tools (challenge: HOLD 3 with a retention-time check)",
   "tool": "check_retention_time (challenge)"
  }
 }

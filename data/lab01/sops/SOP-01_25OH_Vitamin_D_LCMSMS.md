@@ -1,12 +1,12 @@
 # SOP-01 — 25-hydroxyvitamin D (D2 + D3) by LC-MS/MS
 
-*Northbridge Clinical & Research Laboratory — FICTIONAL document written for training. Not for clinical use.*
+*FICTIONAL laboratory document written for training. Not for clinical use.*
 
 *Version 4.2 · Effective 2026-03-01 · Owner: Mass Spectrometry Section · Approved: Laboratory Director*
 
 ## 1. Purpose and scope
 
-This procedure describes the quantification of 25-hydroxyvitamin D2 and 25-hydroxyvitamin D3 in human serum by liquid chromatography–tandem mass spectrometry (LC-MS/MS). It applies to all routine and research samples analysed on the Northbridge LC-MS/MS platform.
+This procedure describes the quantification of 25-hydroxyvitamin D2 and 25-hydroxyvitamin D3 in human serum by liquid chromatography–tandem mass spectrometry (LC-MS/MS). It applies to all routine and research samples analysed on the laboratory's LC-MS/MS platform.
 
 ## 2. Specimen
 

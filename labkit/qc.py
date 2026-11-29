@@ -256,6 +256,45 @@ def levey_jennings(data: QCData, level: str, upto: str | None = None):
     return fig
 
 
+def batch_overview(data: QCData, batch_id: str):
+    """One batch at a glance: internal standard, ion ratio and retention time for every injection, with the limits.
+
+    Each dot is one injection, in run order; colours show the sample type. Dots outside the shaded band break a rule.
+    """
+    import matplotlib.pyplot as plt
+
+    b = data.batch(batch_id).reset_index(drop=True)
+    x = range(len(b))
+    is_ref = b[b.sample_type.isin(["calibrator", "qc"])].IS_area.mean()
+    ratio = b.qualifier_ion / b.quantifier_ion
+    ratio_ref = ratio[b.sample_type == "calibrator"].mean()
+    rt_ref = b[b.sample_type == "calibrator"].retention_time.mean()
+    panels = [
+        ("Internal standard area, % of the calibrator and QC mean (limits 50–150 %)", b.IS_area / is_ref * 100, 50, 150),
+        ("Ion ratio, % deviation from the calibrator mean (limits ±20 %)", (ratio - ratio_ref) / ratio_ref * 100, -20, 20),
+        (f"Retention time, minutes (calibrator mean {rt_ref:.2f}; not checked by the core tools)", b.retention_time,
+         rt_ref - RT_TOLERANCE, rt_ref + RT_TOLERANCE),
+    ]
+    colours = {"calibrator": "#1F3A5F", "qc": "#2A7F7F", "patient": "#8A94A3"}
+    fig, axes = plt.subplots(3, 1, figsize=(10, 7.2), dpi=110, sharex=True)
+    for ax, (title, y, lo, hi) in zip(axes, panels):
+        ax.axhspan(lo, hi, color="#EEF1F5", zorder=0)
+        for v in (lo, hi):
+            ax.axhline(v, color="#B3261E", lw=1, ls="--")
+        for t, c in colours.items():
+            m = (b.sample_type == t).values
+            ax.scatter([i for i, k in zip(x, m) if k], y[m], s=16, color=c, zorder=3, label=t)
+        ax.set_title(title, loc="left", fontsize=10)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+    axes[0].legend(loc="upper right", fontsize=8, frameon=False, ncol=3)
+    axes[-1].set_xticks(list(x)[::4], [sid.removeprefix(f"{batch_id}-") for sid in b.sample_id][::4], fontsize=8)
+    axes[-1].set_xlabel("Injection (run order)")
+    fig.suptitle(f"Batch {batch_id}: one dot per injection", x=0.01, ha="left", fontsize=11)
+    fig.tight_layout()
+    return fig
+
+
 def run_batches(agent, batch_ids: list[str], log, show_progress: bool = True, concurrency: int = 2,
                 previous: list[dict] | None = None) -> list[dict]:
     """Ask the agent to review each batch; parse STATUS / SAMPLES ON HOLD; record each proposal in the audit log.

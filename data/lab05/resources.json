@@ -4,7 +4,7 @@
   "id": "pat-01",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482137"
    }
   ],
@@ -203,7 +203,7 @@
   "id": "pat-02",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482174"
    }
   ],
@@ -361,7 +361,7 @@
   "id": "pat-03",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482211"
    }
   ],
@@ -519,7 +519,7 @@
   "id": "pat-04",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482248"
    }
   ],
@@ -677,7 +677,7 @@
   "id": "pat-05",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482285"
    }
   ],
@@ -917,7 +917,7 @@
   "id": "pat-06",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482322"
    }
   ],
@@ -1116,7 +1116,7 @@
   "id": "pat-07",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482359"
    }
   ],
@@ -1315,7 +1315,7 @@
   "id": "pat-08",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482396"
    }
   ],
@@ -1473,7 +1473,7 @@
   "id": "pat-09",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482433"
    }
   ],
@@ -1631,7 +1631,7 @@
   "id": "pat-10",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482470"
    }
   ],
@@ -1830,7 +1830,7 @@
   "id": "pat-11",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482507"
    }
   ],
@@ -2070,7 +2070,7 @@
   "id": "pat-12",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482544"
    }
   ],
@@ -2269,7 +2269,7 @@
   "id": "pat-13",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482581"
    }
   ],
@@ -2427,7 +2427,7 @@
   "id": "pat-14",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482618"
    }
   ],
@@ -2626,7 +2626,7 @@
   "id": "pat-15",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482655"
    }
   ],
@@ -2825,7 +2825,7 @@
   "id": "pat-16",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482692"
    }
   ],
@@ -3021,7 +3021,7 @@
   "id": "pat-17",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482729"
    }
   ],
@@ -3179,7 +3179,7 @@
   "id": "pat-18",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482766"
    }
   ],
@@ -3378,7 +3378,7 @@
   "id": "pat-19",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482803"
    }
   ],
@@ -3536,7 +3536,7 @@
   "id": "pat-20",
   "identifier": [
    {
-    "system": "https://northbridge.example/mrn",
+    "system": "https://lab.example/mrn",
     "value": "NB-482840"
    }
   ],

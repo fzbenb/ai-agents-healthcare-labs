@@ -51,7 +51,7 @@ def make_search_tool(sections: list[Section], k: int = 3):
     index = [(s, _tokens(s.text + " " + s.sop_title), _tokens(s.title)) for s in sections]
 
     def search_sop(query: str) -> dict:
-        """Search the Northbridge laboratory SOPs (SOP-01 vitamin D by LC-MS/MS, SOP-02 specimen acceptance,
+        """Search the laboratory SOPs (SOP-01 vitamin D by LC-MS/MS, SOP-02 specimen acceptance,
         SOP-03 critical values).
 
         Returns up to 3 relevant sections, each with the SOP id, section number, title and full text.

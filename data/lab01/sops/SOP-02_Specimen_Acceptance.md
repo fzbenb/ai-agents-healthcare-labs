@@ -1,6 +1,6 @@
 # SOP-02 — Specimen acceptance and rejection
 
-*Northbridge Clinical & Research Laboratory — FICTIONAL document written for training. Not for clinical use.*
+*FICTIONAL laboratory document written for training. Not for clinical use.*
 
 *Version 3.0 · Effective 2026-01-15 · Owner: Specimen Reception · Approved: Laboratory Director*
 

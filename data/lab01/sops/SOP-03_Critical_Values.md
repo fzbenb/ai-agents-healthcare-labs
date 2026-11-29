@@ -1,6 +1,6 @@
 # SOP-03 — Critical value notification
 
-*Northbridge Clinical & Research Laboratory — FICTIONAL document written for training. Not for clinical use.*
+*FICTIONAL laboratory document written for training. Not for clinical use.*
 
 *Version 5.1 · Effective 2026-02-01 · Owner: Clinical Biochemistry · Approved: Laboratory Director*
 

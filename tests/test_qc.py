@@ -114,3 +114,20 @@ def test_batch_scoreboard_counts_matches(key):
             {"batch_id": "B04", "status": "HOLD", "samples": ["B04-S11"], "tools": [], "text": "", "note": ""}]
     html, n = qc.scoreboard_html(rows, key)
     assert n == 1 and "B04-S12" in html and "PASS" in html
+
+
+def test_batch_overview_shows_the_three_per_sample_checks_with_their_limits():
+    import matplotlib
+    matplotlib.use("Agg")
+    d = qc.load(DATA)
+    fig = qc.batch_overview(d, "B04")
+    titles = [ax.get_title(loc="left") for ax in fig.axes]
+    assert len(fig.axes) == 3
+    assert any("Internal standard" in t for t in titles) and any("Ion ratio" in t for t in titles)
+    assert any("Retention time" in t for t in titles)
+    # every injection of the batch is drawn once per panel (52 = 6 calibrators + 6 QCs + 40 patients)
+    for ax in fig.axes:
+        assert sum(len(c.get_offsets()) for c in ax.collections) == 52
+    # the internal standard panel marks the SOP limits at 50 % and 150 %
+    ys = {round(line.get_ydata()[0]) for line in fig.axes[0].lines}
+    assert {50, 150} <= ys

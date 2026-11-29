@@ -1,5 +1,5 @@
 {
- "name": "Northbridge tissue-tile classifier (teaching model)",
+ "name": "Tissue-tile classifier (teaching model)",
  "architecture": "small CNN (5 conv layers with batch norm), 28\u00d728 input",
  "classes": [
   "adipose",
