@@ -12,7 +12,8 @@ CANVAS_FIELDS = [
     ("success_metrics", "Success metrics"), ("pilot_plan", "Pilot plan"),
     ("test_cases", "Test cases (input → expected status)")]
 COMPLIANCE_WORDS = ("hipaa", "gdpr", "clia", "cap", "iso 15189", "ivdr", "mdr", "fda", "21 cfr", "audit trail", "audit",
-                    "validation", "validated", "gxp", "glp", "data protection", "access control")
+                    "validation", "validated", "baa", "business associate", "phi", "minimum necessary",
+                    "de-identified", "de-identification", "cds", "gxp", "glp", "data protection", "access control")
 NEGATIONS = {"none", "no", "n/a", "na", "tbd", "todo", "nothing", "not applicable", "not needed", "-", "?", "unknown"}
 ROLES = r"(supervisor|lead|technologist|technician|scientist|biologist|clinician|pathologist|physician|reviewer|" \
         r"manager|staff|person|human|operator|pharmacist|director|qa|quality)"
@@ -47,7 +48,7 @@ def check_canvas(canvas: dict) -> list[tuple[bool, str, str]]:
          "Name a check on the agent's output (numbers recomputed, references verified, PHI detected…)."),
         (_real(comp) and any(re.search(r"\b" + re.escape(w) + r"\b", comp) for w in COMPLIANCE_WORDS),
          "Compliance controls named",
-         "Name the frameworks or controls (e.g. ISO 15189, CAP, CLIA, GDPR/HIPAA, IVDR, audit trail, validation)."),
+         "Name the frameworks or controls (e.g. HIPAA with a BAA and minimum necessary, CLIA, CAP, FDA, audit trail, validation)."),
         (bool(re.search(r"\d+(\.\d+)?\s*(%|percent|s\b|sec|second|min|minute|h\b|hour|day|week|month|cases?|"
                         r"samples?|batches|specimens|errors?|alarms?)", metrics, re.I)),
          "Success metrics are measurable (number with %, time or count)",

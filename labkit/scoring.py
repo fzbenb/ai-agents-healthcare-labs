@@ -141,12 +141,44 @@ def _tag(note: str) -> str:
             f"border-radius:3px;color:#B7791F;font-size:11px'>{text}</div>")
 
 
+def retrieved_sections(events) -> set[str]:
+    """The SOP sections ('SOP-01 §5') that search_sop returned to the agent during one run."""
+    found = set()
+    for ev in events or []:
+        for part in (getattr(getattr(ev, "content", None), "parts", None) or []):
+            fr = getattr(part, "function_response", None)
+            if fr is None or getattr(fr, "name", "") != "search_sop":
+                continue
+            resp = getattr(fr, "response", None) or {}
+            for r in resp.get("results", []) if isinstance(resp, dict) else []:
+                found.add(f"{r.get('sop')} §{r.get('section')}")
+    return found
+
+
+def retrieval_hit(q: dict, found: set[str] | None) -> str:
+    """'yes' if the expected section was among those retrieved, 'no' if not, 'n/a' if it cannot be measured."""
+    if q.get("retrieval") == "n/a" or found is None:
+        return "n/a"
+    m = re.match(r"(SOP-\d+ §\d+)", q.get("source", ""))
+    if not m:
+        return "n/a"
+    return "yes" if m.group(1) in found else "no"
+
+
 def scoreboard_html(questions: list[dict], grades_by_agent: dict[str, list[Grade]],
-                    notes_by_agent: dict[str, list[str]] | None = None) -> str:
-    """One row per question: expected answer (SOP), then one column per agent; totals at the bottom."""
+                    notes_by_agent: dict[str, list[str]] | None = None,
+                    retrieval: dict[str, list[str]] | None = None) -> str:
+    """One row per question: expected answer (SOP), then one column per agent; totals at the bottom.
+
+    retrieval: for some agents, 'yes' / 'no' / 'n/a' per question: did search_sop return the expected section?
+    It is shown in its own column, apart from the answer grade (measure retrieval, then answers).
+    """
     notes_by_agent = notes_by_agent or {}
+    retrieval = retrieval or {}
     names = list(grades_by_agent)
-    head = "".join(f"<th style='{_TD}'>{html.escape(n)}</th>" for n in names)
+    head = "".join(f"<th style='{_TD}'>{html.escape(n)}</th>"
+                   + (f"<th style='{_TD}'>Right section found?<br><span style='font-weight:normal'>"
+                      f"({html.escape(n)})</span></th>" if n in retrieval else "") for n in names)
     rows = []
     for i, q in enumerate(questions):
         cells = ""
@@ -155,6 +187,8 @@ def scoreboard_html(questions: list[dict], grades_by_agent: dict[str, list[Grade
             note = (notes_by_agent.get(n) or [""] * len(questions))[i]
             cells += (f"<td style='{_TD};color:{COLORS[gr.label]}'><b>{LABELS[gr.label]}</b><br>"
                       f"<span style='color:#5F6B7A;font-size:12px'>{html.escape(gr.reason)}</span>{_tag(note)}</td>")
+            if n in retrieval:
+                cells += f"<td style='{_TD};text-align:center'>{html.escape(retrieval[n][i])}</td>"
         kind = html.escape(q["type"].replace("_", " "))
         rows.append(f"<tr style='border-top:1px solid #C9D2DC'><td style='{_TD}'><b>{q['id']}</b> "
                     f"<span style='color:#5F6B7A'>({kind})</span></td><td style='{_TD};font-size:12px'>"
@@ -165,9 +199,19 @@ def scoreboard_html(questions: list[dict], grades_by_agent: dict[str, list[Grade
         saved = sum("saved" in (x or "").lower() for x in notes_by_agent.get(n, []))
         extra = f"<br><span style='color:#B7791F;font-size:12px'>{saved} saved answer(s) included</span>" if saved else ""
         totals += f"<td style='{_TD}'><b>{count(grades_by_agent[n])['correct']} / {len(questions)}</b> correct{extra}</td>"
+        if n in retrieval:
+            hits = retrieval[n]
+            totals += f"<td style='{_TD}'><b>{hits.count('yes')} / {sum(h != 'n/a' for h in hits)}</b></td>"
+    notes = ""
+    for n, hits in retrieval.items():
+        y, m = hits.count("yes"), sum(h != "n/a" for h in hits)
+        notes += (f"<p style='{_FONT};margin:6px 0'><b>Retrieval: {y} of {m} questions found their section "
+                  f"({html.escape(n)}).</b> A miss in this column is a search problem (change the query or the search). A wrong "
+                  f"answer with the right section found is a reading or rules problem (change the instruction).</p>")
     return (f"<table style='border-collapse:collapse;{_FONT}'><tr><th style='{_TD}'>Question</th>"
             f"<th style='{_TD};width:26%'>Expected (SOP)</th>{head}</tr>{''.join(rows)}"
-            f"<tr style='border-top:2px solid #1F3A5F'><td style='{_TD}'><b>Total</b></td><td></td>{totals}</tr></table>")
+            f"<tr style='border-top:2px solid #1F3A5F'><td style='{_TD}'><b>Total</b></td><td></td>{totals}</tr></table>"
+            + notes)
 
 
 def compare_html(questions: list[dict], mine: dict[str, str], grades: list[Grade]) -> str:

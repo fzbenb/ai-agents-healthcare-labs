@@ -102,6 +102,8 @@ def _precheck(agent) -> str:
         return SETUP_NOT_PASSED
     if agent is None:
         return NOT_BUILT
+    if getattr(agent, "sub_agents", None) and getattr(agent, "model", None) is None and             not getattr(agent, "instruction", ""):
+        return has_blank(getattr(agent, "name", "")) or ""   # a workflow (Sequential/Parallel): no instruction of its own
     instruction = getattr(agent, "instruction", "")
     return has_blank(getattr(agent, "name", ""), instruction if isinstance(instruction, str) else "x") or ""
 

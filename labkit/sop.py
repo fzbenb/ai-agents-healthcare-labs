@@ -71,3 +71,39 @@ def make_search_tool(sections: list[Section], k: int = 3):
         return {"results": results}
 
     return search_sop
+
+
+def make_semantic_search(sections: list[Section], embed, k: int = 3):
+    """Meaning-based search: embed every section once, then rank by cosine similarity to the query.
+
+    embed(list_of_texts) -> list of vectors. In the lab it calls Gemini embeddings (one call to index, one per query).
+    """
+    import math
+
+    docs = [f"{s.sop} §{s.number} {s.title}. {s.text}" for s in sections]
+    vecs = embed(docs)
+
+    def _cos(a, b):
+        na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))
+        return sum(x * y for x, y in zip(a, b)) / (na * nb) if na and nb else 0.0
+
+    def search_sop_semantic(query: str) -> dict:
+        """Search the laboratory SOPs by meaning (embeddings), not by shared words. Returns up to 3 sections."""
+        qv = embed([query])[0]
+        ranked = sorted(zip(sections, vecs), key=lambda sv: -_cos(qv, sv[1]))[:k]
+        return {"results": [{"sop": s.sop, "section": s.number, "title": s.title, "text": s.text} for s, _ in ranked]}
+
+    return search_sop_semantic
+
+
+def gemini_embedder(model: str = "gemini-embedding-001"):
+    """embed(texts) using the Gemini API (the key from Colab Secrets / the environment)."""
+    from google import genai
+
+    client = genai.Client()
+
+    def embed(texts):
+        r = client.models.embed_content(model=model, contents=list(texts))
+        return [e.values for e in r.embeddings]
+
+    return embed

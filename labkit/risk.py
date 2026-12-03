@@ -251,3 +251,57 @@ def truth_chart(model: dict):
         ax.spines[s].set_visible(False)
     fig.tight_layout()
     return fig
+
+
+# ---------------------------------------------------------------- Lab 3 Task 6: check a data-science agent
+FEATURES = ["age", "male", "systolic_bp", "cholesterol", "max_heart_rate", "smoker", "diabetes"]
+DS_REQUEST = ("Fit a logistic regression that predicts event_10y from age, male, systolic_bp, cholesterol, "
+              "max_heart_rate, smoker and diabetes. Keep 30 % of the rows as a test set and report the test AUC.")
+
+
+def reference_auc(csv_path, seed: int = 0, test_size: float = 0.3) -> float:
+    """The same analysis done by code: scikit-learn, same features, 30 % test split, the given seed."""
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+    from sklearn.model_selection import train_test_split
+
+    df = pd.read_csv(csv_path)
+    x_tr, x_te, y_tr, y_te = train_test_split(df[FEATURES], df["event_10y"], test_size=test_size,
+                                              random_state=seed)
+    m = LogisticRegression(max_iter=1000).fit(x_tr, y_tr)
+    return round(float(roc_auc_score(y_te, m.predict_proba(x_te)[:, 1])), 3)
+
+
+def collect_code_execution(response) -> dict:
+    """The text, the code the model ran, and what that code printed, from a Gemini code-execution response."""
+    out = {"text": "", "code": [], "output": []}
+    for cand in getattr(response, "candidates", None) or []:
+        for part in (getattr(getattr(cand, "content", None), "parts", None) or []):
+            if getattr(part, "executable_code", None):
+                out["code"].append(part.executable_code.code)
+            elif getattr(part, "code_execution_result", None):
+                out["output"].append(part.code_execution_result.output or "")
+            elif getattr(part, "text", None):
+                out["text"] += part.text
+    return out
+
+
+def ask_data_science_agent(csv_path, model: str) -> dict:
+    """Send DS_REQUEST and the CSV to Gemini with the code-execution tool; return text, code and outputs."""
+    import pathlib
+
+    from google import genai
+    from google.genai import types
+
+    csv_text = pathlib.Path(csv_path).read_text(encoding="utf-8")
+    client = genai.Client()
+    r = client.models.generate_content(
+        model=model, contents=f"{DS_REQUEST}\n\nThe data (CSV):\n{csv_text}",
+        config=types.GenerateContentConfig(tools=[types.Tool(code_execution=types.ToolCodeExecution())]))
+    return collect_code_execution(r)
+
+
+def auc_by_seed(csv_path, seeds) -> dict:
+    """The same analysis with different random splits: how much the test AUC moves on 200 rows."""
+    return {s: reference_auc(csv_path, seed=s) for s in seeds}

@@ -326,3 +326,36 @@ def hl7_guide_html(message: str) -> str:
                          f"<td style='{td};font-family:monospace'>{_h.escape(f[idx])}</td><td style='{td}'>{meaning}</td></tr>")
     return ("<table style='border-collapse:collapse;font-family:Inter,Segoe UI,Roboto,sans-serif'>"
             f"<tr><th style='{td}'>Field</th><th style='{td}'>Content</th><th style='{td}'>Meaning</th></tr>{rows}</table>")
+
+
+# ---------------------------------------------------------------- Lab 5 Task 6: the same tools through MCP
+def mcp_toolset():
+    """An ADK toolset connected over stdio to labkit.fhir_mcp_server (read-only: get_observations, lookup_loinc)."""
+    import os
+    import sys
+    from pathlib import Path
+
+    from google.adk.tools.mcp_tool import McpToolset
+    from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
+    from mcp import StdioServerParameters
+
+    root = str(Path(__file__).resolve().parents[1])
+    env = {**os.environ, "PYTHONPATH": root + os.pathsep + os.environ.get("PYTHONPATH", "")}
+    import tempfile
+
+    # A notebook's stderr has no file handle, which a stdio subprocess needs: give the server a real log file.
+    errlog = open(Path(tempfile.gettempdir()) / "fhir_mcp_server.log", "a", encoding="utf-8")
+    return McpToolset(errlog=errlog, connection_params=StdioConnectionParams(
+        server_params=StdioServerParameters(command=sys.executable, args=["-m", "labkit.fhir_mcp_server"],
+                                            env=env, cwd=root), timeout=60))
+
+
+def mcp_tool_names(toolset) -> list[str]:
+    """The names of the tools the MCP server offers to the agent."""
+    import asyncio
+
+    async def _names():
+        return sorted(t.name for t in await toolset.get_tools())
+
+    from labkit.agents import _run_coro
+    return _run_coro(_names())

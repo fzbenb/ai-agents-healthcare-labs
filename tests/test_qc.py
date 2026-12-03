@@ -110,7 +110,7 @@ def test_run_batches_parses_status_and_logs_decision(monkeypatch):
 
 
 def test_batch_scoreboard_counts_matches(key):
-    rows = [{"batch_id": "B01", "status": "PASS", "samples": [], "tools": ["check_calibration"], "text": "", "note": ""},
+    rows = [{"batch_id": "B01", "status": "PASS", "samples": [], "tools": list(qc.REQUIRED_PATH), "text": "", "note": ""},
             {"batch_id": "B04", "status": "HOLD", "samples": ["B04-S11"], "tools": [], "text": "", "note": ""}]
     html, n = qc.scoreboard_html(rows, key)
     assert n == 1 and "B04-S12" in html and "PASS" in html

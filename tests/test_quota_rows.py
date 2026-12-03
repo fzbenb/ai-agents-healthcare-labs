@@ -11,7 +11,7 @@ BUSY = "Gemini is very busy right now"
 
 def test_qc_scoreboard_excludes_not_run():
     key = json.loads((DATA / "lab02" / "answer_key.json").read_text(encoding="utf-8"))
-    rows = [{"batch_id": "B02", "status": "ESCALATE", "samples": [], "tools": [], "text": "", "note": ""},
+    rows = [{"batch_id": "B02", "status": "ESCALATE", "samples": [], "tools": list(qc.REQUIRED_PATH), "text": "", "note": ""},
             {"batch_id": "B03", "status": "", "samples": [], "tools": [], "text": "", "note": BUSY}]
     html, right = qc.scoreboard_html(rows, key)
     assert right == 1 and "not run" in html and "1 / 1" in html and "1 not run" in html

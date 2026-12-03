@@ -295,6 +295,67 @@ def batch_overview(data: QCData, batch_id: str):
     return fig
 
 
+REQUIRED_PATH = ("check_calibration", "check_internal_standard", "check_ion_ratio", "apply_westgard")
+
+
+def count_model_calls(events) -> int:
+    """How many model responses a run needed (each one is a call to Gemini)."""
+    return sum(1 for ev in events or [] if getattr(getattr(ev, "content", None), "role", None) == "model")
+
+
+def _qc_decision_model():
+    from typing import Literal
+
+    from pydantic import BaseModel
+
+    class QCDecision(BaseModel):
+        status: Literal["PASS", "HOLD", "ESCALATE"]
+        samples_on_hold: list[str]
+        rule: str
+        found_by: list[str]
+
+    return QCDecision
+
+
+QCDecision = _qc_decision_model()
+
+
+def validate_decision(text: str, data: QCData, batch_id: str):
+    """(decision, []) if the JSON is a valid QCDecision whose samples all exist in the batch; else (None, errors)."""
+    from pydantic import ValidationError
+
+    raw = (text or "").strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    try:
+        d = QCDecision.model_validate_json(raw)
+    except ValidationError as exc:
+        return None, [f"Not a valid decision: {e['loc'][0] if e['loc'] else ''} {e['msg']}" for e in exc.errors()]
+    known = set(data.batch(batch_id).sample_id)
+    unknown = [x for x in d.samples_on_hold if x not in known]
+    if unknown:
+        return None, [f"Sample(s) not in batch {batch_id}: {', '.join(unknown)}"]
+    return d, []
+
+
+def build_workflow(tools: dict, model_factory, model_name: str):
+    """Lab 2 Task 6: the same review as a fixed ADK workflow: four checks in parallel, then one decision step."""
+    from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
+
+    def checker(key, tool):
+        return LlmAgent(name=key, model=model_factory(model_name), tools=[tool], output_key=key,
+                        instruction=f"Call {tool.__name__} for the batch in the request. Report its result in one line.")
+
+    checks = ParallelAgent(name="checks", sub_agents=[
+        checker("cal", tools["check_calibration"]), checker("is_", tools["check_internal_standard"]),
+        checker("ion", tools["check_ion_ratio"]), checker("wg", tools["apply_westgard"])])
+    decide = LlmAgent(name="decide", model=model_factory(model_name), instruction=(
+        "Results of the four checks: calibration {cal} / internal standard {is_} / ion ratio {ion} / Westgard {wg}. "
+        "Apply the status rules: any Westgard violation or a failed calibration = ESCALATE. Otherwise internal "
+        "standard or ion ratio flags on patient samples = HOLD those samples; such flags on calibrators or QCs = "
+        "ESCALATE. Nothing found = PASS. Never compute anything yourself. End with exactly two lines:\n"
+        "STATUS: <PASS, HOLD or ESCALATE>\nSAMPLES ON HOLD: <every sample id, comma-separated, or none>"))
+    return SequentialAgent(name="batch_review", sub_agents=[checks, decide])
+
+
 def run_batches(agent, batch_ids: list[str], log, show_progress: bool = True, concurrency: int = 2,
                 previous: list[dict] | None = None) -> list[dict]:
     """Ask the agent to review each batch; parse STATUS / SAMPLES ON HOLD; record each proposal in the audit log.
@@ -335,12 +396,15 @@ def scoreboard_html(rows: list[dict], key: dict, hide_issue: list[str] | None = 
     import html as _h
 
     td = "padding:4px 10px;text-align:left;vertical-align:top"
-    body, right = "", 0
+    body, right, old = "", 0, 0
     for r in rows:
         k = key[r["batch_id"]]
         notrun = not r["status"] and bool(r["note"])
-        ok = r["status"] == k["status"] and sorted(r["samples"]) == sorted(k["samples_on_hold"])
+        missing = [t for t in REQUIRED_PATH if t not in r["tools"]]
+        answer_ok = r["status"] == k["status"] and sorted(r["samples"]) == sorted(k["samples_on_hold"])
+        ok = answer_ok and not missing
         right += ok
+        old += answer_ok
         color = "#1E7A3C" if ok else ("#5F6B7A" if notrun else "#B3261E")
         checks = [t for t in r["tools"] if t.startswith(("check_", "apply_"))]
         body += (f"<tr style='border-top:1px solid #C9D2DC'><td style='{td}'><b>{r['batch_id']}</b></td>"
@@ -351,10 +415,78 @@ def scoreboard_html(rows: list[dict], key: dict, hide_issue: list[str] | None = 
                  + f"</td><td style='{td};font-size:12px'>agent: {_h.escape(', '.join(r['samples']) or 'none')}<br>"
                  f"key: {_h.escape(', '.join(k['samples_on_hold']) or 'none')}</td>"
                  f"<td style='{td};font-size:12px'>{len(set(checks))} of 4 checks</td>"
+                 f"<td style='{td};font-size:12px'>{'-' if notrun else ('complete' if not missing else 'missing: ' + ', '.join(missing))}</td>"
                  f"<td style='{td};color:{color}'><b>{'right' if ok else ('not run' if notrun else 'wrong')}</b></td></tr>")
     html = ("<table style='border-collapse:collapse;font-family:Inter,Segoe UI,Roboto,sans-serif;font-size:13px'>"
             f"<tr><th style='{td}'>Batch</th><th style='{td}'>Answer key</th><th style='{td}'>Agent proposed</th>"
-            f"<th style='{td}'>Samples on hold</th><th style='{td}'>Tools used</th><th style='{td}'>Result</th></tr>"
-            f"{body}<tr style='border-top:2px solid #1F3A5F'><td style='{td}' colspan='6'><b>{right} / {_ran(rows)}"
-            "</b> batches right (status and samples)" + _notrun_note(rows) + "</td></tr></table>")
+            f"<th style='{td}'>Samples on hold</th><th style='{td}'>Tools used</th><th style='{td}'>Path</th>"
+            f"<th style='{td}'>Result</th></tr>"
+            f"{body}<tr style='border-top:2px solid #1F3A5F'><td style='{td}' colspan='7'><b>{right} / {_ran(rows)}"
+            f"</b> batches right (status, samples <b>and</b> path) · {old} with status and samples only"
+            + _notrun_note(rows) + "</td></tr></table>"
+            "<p style='font-family:Inter,Segoe UI,Roboto,sans-serif;font-size:13px'>A right status with a skipped "
+            "check is luck: on another batch, the agent would miss the problem.</p>")
     return html, right
+
+
+# ---------------------------------------------------------------- Lab 3 Task 7: anomaly detection on the QC history
+def qc_series(data: QCData) -> "pd.DataFrame":
+    """Mean of each QC level per run, in time order: the 20 history runs, then the QC of batches B01..B10."""
+    q = data.batches[data.batches.sample_id.str.startswith("QC-")].copy()
+    q["level"], q["run_id"] = q.sample_id.str[:4], q.batch_id
+    allr = pd.concat([data.history[["run_id", "level", "measured_conc"]], q[["run_id", "level", "measured_conc"]]])
+    return allr.groupby(["level", "run_id"], sort=False).measured_conc.mean().unstack(0)
+
+
+def drift_flags(data: QCData, level: str, baseline_runs: int = 20, spike_sd: float = 3.0, window: int = 5,
+                drift_sd: float = 1.5) -> "pd.DataFrame":
+    """Learn the normal mean and SD from the first runs; flag a spike (one run beyond spike_sd SD) and a drift
+    (the mean of the last `window` runs beyond drift_sd times its own SD, which is SD / sqrt(window))."""
+    m = qc_series(data)[level].dropna()
+    base = m.iloc[:baseline_runs]
+    mu, sd = base.mean(), base.std()
+    roll = m.rolling(window).mean()
+    return pd.DataFrame({"mean": m.round(2), "rolling_mean": roll.round(2),
+                         "spike": (m - mu).abs() > spike_sd * sd,
+                         "drift": (roll - mu).abs() > drift_sd * sd / window ** 0.5})
+
+
+def first_flag(df: "pd.DataFrame", column: str, after: int = 0) -> str | None:
+    hits = df.index[after:][df[column].iloc[after:].to_numpy()]
+    return hits[0] if len(hits) else None
+
+
+def runs_between(df: "pd.DataFrame", earlier: str, later: str) -> int:
+    idx = list(df.index)
+    return idx.index(later) - idx.index(earlier)
+
+
+def drift_plot(data: QCData):
+    """One panel per QC level: the run means, the normal band (mean ± 3 SD), the 5-run mean, and the flags."""
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(3, 1, figsize=(10, 7), dpi=100, sharex=True)
+    for ax, lvl in zip(axes, LEVELS):
+        df = drift_flags(data, lvl)
+        base = df["mean"].iloc[:20]
+        mu, sd = base.mean(), base.std()
+        x = range(len(df))
+        ax.axhspan(mu - 3 * sd, mu + 3 * sd, color="#E8EDF2")
+        ax.axhline(mu, color="#5F6B7A", lw=0.8)
+        ax.plot(x, df["mean"], "o-", color="#1F3A5F", ms=3, lw=0.8, label="run mean")
+        ax.plot(x, df["rolling_mean"], "-", color="#B7791F", lw=1.6, label="mean of last 5 runs")
+        for i, (s, d) in enumerate(zip(df.spike, df.drift)):
+            if s:
+                ax.plot(i, df["mean"].iloc[i], "s", color="#B3261E", ms=8, mfc="none", label="spike")
+            if d:
+                ax.plot(i, df["rolling_mean"].iloc[i], "^", color="#B3261E", ms=7, label="drift")
+        ax.axvline(19.5, color="#999", ls=":", lw=0.8)
+        ax.set_ylabel(lvl)
+        h, lab = ax.get_legend_handles_labels()
+        uniq = dict(zip(lab, h))
+        ax.legend(uniq.values(), uniq.keys(), fontsize=7, loc="upper left", ncol=4)
+    axes[-1].set_xticks(range(len(df)))
+    axes[-1].set_xticklabels(df.index, rotation=90, fontsize=7)
+    axes[0].set_title("Normal band learned from runs H01–H20 (left of the dotted line); batches B01–B10 after it")
+    fig.tight_layout()
+    return fig
