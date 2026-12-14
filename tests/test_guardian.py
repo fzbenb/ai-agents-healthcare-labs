@@ -1,4 +1,4 @@
-"""Lab 6 guardian: every planted problem is found by the right check, no safe case is flagged by any check."""
+"""Lab 7 guardian: every planted problem is found by the right check, no safe case is flagged by any check."""
 import pathlib
 
 import pytest

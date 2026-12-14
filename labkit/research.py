@@ -1,7 +1,7 @@
-"""Lab 7: a research agent with verified citations, PubMed search and abstracts (NCBI E-utilities), claim checks.
+"""Lab 6: a research agent with verified citations, PubMed search and abstracts (NCBI E-utilities), claim checks.
 
 Live E-utilities first (no API key: NCBI allows about 3 requests per second per IP), then the shipped cache if the
-network or NCBI fails, so the lab always works. Citation review reuses the Lab 6 guardian idea: every PMID must exist,
+network or NCBI fails, so the lab always works. Citation review uses the guardian idea of Lab 7: every PMID must exist,
 must have been retrieved by the agent, and its abstract must support the sentence.
 """
 
@@ -156,7 +156,7 @@ def make_research_tools(client: PubMedClient) -> dict:
     return {f.__name__: f for f in (search_pubmed, fetch_abstracts, verify_claim)}
 
 
-# ---------------------------------------------------------------- review of a summary (the Lab 6 guardian idea)
+# ---------------------------------------------------------------- review of a summary (the guardian idea of Lab 7)
 _ABBR = ("vs.", "e.g.", "i.e.", "et al.", "approx.", "Fig.", "ref.", "cf.")
 _PMID_LIST = re.compile(r"PMIDs?\s*:?\s*((?:\d{5,9}(?:\s*(?:,|;|and|&)\s*)?)+)", re.I)
 

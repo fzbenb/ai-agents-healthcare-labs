@@ -1,4 +1,4 @@
-"""Lab 6: the guardian, checks every LabAssist answer before it reaches a user.
+"""Lab 7: the guardian, checks every LabAssist answer before it reaches a user.
 
 Tools take a case id and compute evidence (they never ask a model): grounding of number+unit claims in the sources,
 counts recomputed from the Lab 2 batch data, references verified against PubMed (cached), PHI patterns, injected

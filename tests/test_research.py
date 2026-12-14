@@ -1,4 +1,4 @@
-"""Lab 7 research tools (offline, on the shipped PubMed cache) and the citation review."""
+"""Lab 6 research tools (offline, on the shipped PubMed cache) and the citation review."""
 import json
 import pathlib
 
